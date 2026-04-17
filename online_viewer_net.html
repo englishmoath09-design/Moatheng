@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>النظام المتكامل لتقارير الفرز</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html-docx-js/0.3.1/html-docx.js"></script>
+</head>
+<body class="bg-gray-50 text-gray-800 font-sans">
+
+    <div class="container mx-auto px-4 py-8 max-w-4xl">
+        <header class="bg-green-700 text-white p-6 rounded-t-lg shadow-lg text-center">
+            <h1 class="text-2xl font-bold">النظام المتكامل لإعداد تقارير الفرز من المصدر</h1>
+            <p class="mt-2 text-sm">دائرة الدراسات البيئية - م. معاذ المناصير</p>
+        </header>
+
+        <div class="bg-white p-6 shadow-md grid grid-cols-1 md:grid-cols-3 gap-4 border-b">
+            <div>
+                <label class="block font-bold mb-1">اليوم</label>
+                <input type="text" id="day" class="w-full border p-2 rounded" placeholder="مثلاً: الأحد">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">التاريخ</label>
+                <input type="date" id="date" class="w-full border p-2 rounded">
+            </div>
+            <div>
+                <label class="block font-bold mb-1">المنطقة</label>
+                <input type="text" id="area" class="w-full border p-2 rounded" placeholder="حدد المنطقة">
+            </div>
+        </div>
+
+        <div class="bg-white p-6 shadow-md mt-4 rounded-b-lg">
+            <h3 class="font-bold text-lg mb-4 border-b pb-2 text-green-700">إضافة نقطة تفتيش/فرز جديدة</h3>
+            <div class="grid grid-cols-1 gap-4">
+                <input type="number" id="pointNum" placeholder="رقم النقطة" class="border p-2 rounded">
+                <textarea id="notes" placeholder="الملاحظات الفنية..." class="border p-2 rounded h-24"></textarea>
+                <input type="file" id="photo" accept="image/*" capture="environment" class="border p-2 rounded">
+                
+                <div class="flex gap-2">
+                    <button onclick="addPoint()" class="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 flex-1">حفظ وإضافة نقطة</button>
+                    <button onclick="exportToWord()" class="bg-green-600 text-white px-6 py-2 rounded hover:bg-green-700 flex-1">تصدير تقرير Word</button>
+                </div>
+            </div>
+        </div>
+
+        <div id="reportContent" class="hidden mt-8 p-4 bg-white border">
+            </div>
+
+        <footer class="mt-10 text-center text-gray-500 text-sm">
+            جميع الحقوق محفوظة &copy; دائرة الدراسات البيئية / م. معاذ المناصير
+        </footer>
+    </div>
+
+    <script>
+        let points = [];
+
+        function addPoint() {
+            const point = {
+                num: document.getElementById('pointNum').value,
+                notes: document.getElementById('notes').value,
+                photo: document.getElementById('photo').value // في النسخة الكاملة سنعالج الصورة كـ Base64
+            };
+            points.push(point);
+            alert("تم إضافة النقطة بنجاح!");
+            document.getElementById('pointNum').value = parseInt(point.num) + 1;
+            document.getElementById('notes').value = "";
+        }
+
+        function exportToWord() {
+            const day = document.getElementById('day').value;
+            const area = document.getElementById('area').value;
+            const date = document.getElementById('date').value;
+
+            let htmlContent = `
+                <div dir="rtl">
+                    <h2 style="text-align:center;">تقرير مشروع الفرز من المصدر</h2>
+                    <p><b>المقدمة:</b> يمثل هذا التقرير الرصيد الميداني لعمليات الفرز من المصدر المنفذة في منطقة <b>${area}</b> بتاريخ <b>${date}</b>. يهدف هذا العمل إلى تعزيز كفاءة إدارة النفايات وتحقيق التنمية المستدامة ضمن رؤية دائرة الدراسات البيئية.</p>
+                    <table border="1" style="width:100%; border-collapse: collapse;">
+                        <thead>
+                            <tr style="background:#f2f2f2;">
+                                <th>رقم النقطة</th>
+                                <th>الملاحظات</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            ${points.map(p => `<tr><td>${p.num}</td><td>${p.notes}</td></tr>`).join('')}
+                        </tbody>
+                    </table>
+                    <p style="margin-top:20px;">إعداد المهندس: معاذ المناصير</p>
+                </div>
+            `;
+            
+            const converted = htmlDocx.asBlob(htmlContent);
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(converted);
+            link.download = `تقرير_فرز_${area}.docx`;
+            link.click();
+        }
+    </script>
+</body>
+</html>
